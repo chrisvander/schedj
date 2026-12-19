@@ -1,0 +1,32 @@
+{
+  "lexicon": 1,
+  "id": "com.schedj.booking",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "any",
+      "description": "Private reservation in the organizer's personal schedule Space. Keys are consecutive positive decimal integers and must never be reused.",
+      "record": {
+        "type": "object",
+        "required": [
+          "bookingId", "idempotencyKeyHash", "start", "end", "status",
+          "attendeeName", "attendeeEmail", "createdAt", "updatedAt"
+        ],
+        "properties": {
+          "bookingId": { "type": "string" },
+          "idempotencyKeyHash": { "type": "string" },
+          "start": { "type": "string", "format": "datetime" },
+          "end": { "type": "string", "format": "datetime" },
+          "status": { "type": "string", "knownValues": ["pending", "confirmed", "failed", "cancelled"] },
+          "attendeeName": { "type": "string", "maxLength": 200 },
+          "attendeeEmail": { "type": "string", "maxLength": 320 },
+          "attendeeTimeZone": { "type": "string", "maxLength": 100 },
+          "message": { "type": "string", "maxLength": 2000 },
+          "providerEventId": { "type": "string" },
+          "createdAt": { "type": "string", "format": "datetime" },
+          "updatedAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

@@ -4,55 +4,18 @@
   "defs": {
     "main": {
       "type": "record",
-      "description": "Public scheduling profile for a Schedj user. Calendar credentials and private booking data are never stored in this record.",
+      "description": "Public profile. Set bookingEnabled to false to pause scheduling. timeZone is an IANA name.",
       "key": "literal:self",
       "record": {
         "type": "object",
-        "required": [
-          "displayName",
-          "timeZone",
-          "bookingEnabled",
-          "createdAt"
-        ],
+        "required": ["displayName", "timeZone", "bookingEnabled", "createdAt"],
         "properties": {
-          "displayName": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 640,
-            "maxGraphemes": 64,
-            "description": "Name shown on the actor's public scheduling page."
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 3000,
-            "maxGraphemes": 300,
-            "description": "Short public introduction or scheduling guidance."
-          },
-          "avatar": {
-            "type": "blob",
-            "accept": [
-              "image/png",
-              "image/jpeg",
-              "image/webp"
-            ],
-            "maxSize": 2000000,
-            "description": "Public profile image."
-          },
-          "timeZone": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100,
-            "description": "IANA timezone name used to evaluate the actor's local availability rules."
-          },
-          "bookingEnabled": {
-            "type": "boolean",
-            "description": "Whether the actor is currently accepting public bookings."
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "datetime",
-            "description": "Time at which this profile record was created."
-          }
+          "displayName": { "type": "string", "minLength": 1, "maxLength": 640, "maxGraphemes": 64 },
+          "description": { "type": "string", "maxLength": 3000, "maxGraphemes": 300 },
+          "avatar": { "type": "blob", "accept": ["image/png", "image/jpeg", "image/webp"], "maxSize": 2000000 },
+          "timeZone": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "bookingEnabled": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "datetime" }
         }
       }
     }

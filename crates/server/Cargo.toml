@@ -4,14 +4,22 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-atrium-api = "0.25.8"
-axum = "0.8.9"
-calendar-provider = { path = "../calendar-provider" }
-chrono = "0.4.45"
-dotenvy = "0.15.7"
+anyhow = "1"
+atrium-api = { version = "0.27", default-features = false, features = ["agent"] }
+atrium-common = "0.1"
+atrium-identity = "0.3"
+atrium-oauth = "0.3"
+atrium-xrpc = "0.12"
+axum = "0.8"
+chrono = "0.4"
+jose-jwk = "0.1"
 lexicons = { path = "../lexicons" }
-reqwest = { version = "0.12.24", default-features = false, features = ["json", "rustls-tls"] }
-serde = { version = "1.0.228", features = ["derive"] }
-store = { path = "../store" }
-thiserror = "2.0.18"
-tokio = { version = "1.52.3", features = ["macros", "rt-multi-thread"] }
+oauth2 = "5"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "process", "io-util"] }
+unicode-segmentation = "1"
+uuid = { version = "1", features = ["v4"] }

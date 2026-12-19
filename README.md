@@ -1,71 +1,74 @@
 # Schedj
 
-An AT Protocol based app for scheduling events.
+Schedj is a Rust/Axum scheduling service for one organizer. Guests can book
+while the organizer is offline. The service and organizer's PDS must stay
+online. Google mode also needs access to Google Calendar.
 
-## Dependencies
+Bookings live in the organizer's personal ATProto Space. Demo mode uses the
+same private storage and skips calendar invitations. Google mode checks and
+writes the authorized user's **primary** calendar. Neither mode needs an
+application database.
 
-Esquema. Install below with:
+## Build
 
-```bash
-cargo install esquema-cli --locked --git https://github.com/fatfingers23/esquema.git
+Use stable Rust with rustfmt and Clippy, and [just](https://just.systems/).
+
+```sh
+just install-esquema
+just gen
+cargo build --locked
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo fmt --all -- --check
 ```
 
-or with `just install-esquema`.
+Run `just gen` after cloning and after changing `lexicons/`. The generated
+crate is ignored by Git. The Space definition is separate in
+[`spaces/schedule.json`](spaces/schedule.json) because the pinned Rust
+generator handles records and XRPC methods.
 
-## Backend
+## Connect the organizer
 
-Data needs to be stored on a backend for Schedj to work properly - it cannot be entirely on-protocol due to the sensitive nature of connecting to calendars and exposing scheduled meetings. This may change with permissioned data.
+Follow the [setup and migration guide](docs/atproto-spaces.md) for the HTTPS
+origin, Space permissions and encrypted credentials. Run `schedj init` once,
+then `schedj connect`, then `schedj google` if using Google. Start
+`schedj serve` with the same credentials and state directory. Use a
+disposable account for demo bookings. They persist on the PDS.
 
-The Axum service exposes the Lexicon XRPC methods at:
+## Try the API
 
-- `GET /xrpc/com.schedj.getAvailability`
-- `POST /xrpc/com.schedj.book`
+Replace the example DID with the configured organizer's DID or verified handle.
+The following commands **write a booking**. In Google mode a successful booking
+sends an invitation.
 
-Request and response types are generated from `lexicons/com/schedj`. PostgreSQL access is isolated in the `store` crate; the server and provider crates do not query the database directly.
-
-## Local demo
-
-[Podman Compose](https://docs.podman.io/en/latest/markdown/podman-compose.1.html)
-and [just](https://just.systems/) are the runtime prerequisites:
-
-```bash
-just demo
-```
-
-This starts PostgreSQL, applies the embedded migrations, and runs a credential-free demo calendar at `http://127.0.0.1:3000`. In another terminal:
-
-```bash
+```sh
 curl -sS -G http://127.0.0.1:3000/xrpc/com.schedj.getAvailability \
-  --data-urlencode actor=demo.schedj.test \
+  --data-urlencode actor=did:plc:replacewithorganizerdid \
   --data-urlencode start=2030-01-02T09:00:00Z \
   --data-urlencode end=2030-01-02T11:00:00Z \
   --data-urlencode durationMinutes=30
 
 curl -sS http://127.0.0.1:3000/xrpc/com.schedj.book \
-  -H 'content-type: application/json' \
+  -H 'Content-Type: application/json' \
   -d '{
-    "actor": "demo.schedj.test",
+    "actor": "did:plc:replacewithorganizerdid",
     "start": "2030-01-02T09:00:00Z",
     "end": "2030-01-02T09:30:00Z",
     "attendeeName": "Demo Attendee",
-    "attendeeEmail": "demo@example.com",
+    "attendeeEmail": "guest@example.com",
     "idempotencyKey": "demo-booking-0001"
   }'
 ```
 
-Repeat the availability request to see the booked slot removed. Repeating the booking request with the same idempotency key returns the original booking. Use `just db-down` to stop PostgreSQL.
+Send a random key (for example a UUID) per request and reuse it on retries.
+An identical confirmed request returns the same booking ID. Changed input
+under that key returns 400. Occupied times return 409. Uncertain outcomes
+return 503 and may leave a pending reservation. Retry with the original key.
 
-## Lexicons
+Availability returns up to 1,000 slots, 30 minutes by default. Durations
+range from 1 to 1,440 minutes. Both endpoints accept positive half-open
+intervals of at most 31 days. The public profile's `bookingEnabled: false`
+pauses both endpoints. A missing profile allows scheduling.
 
-### Records
-
-- `com.schedj.actor.profile` - the user's profile details
-  - `displayName`: the user's display name
-  - `createdAt`: the date and time the profile was created
-  - `description`: the user's profile description
-- `com.schedj.meetingType` - configured meeting types for the user
-
-### API
-
-- `com.schedj.book` - book an event
-- `com.schedj.getAvailability` - get a user’s availability
+`GET /health/live` checks the server. `GET /health/ready` checks personal
+Space access and Google free/busy when configured. Both return 204 on success.
