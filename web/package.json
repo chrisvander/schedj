@@ -10,11 +10,16 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "generate-types": "wrangler types"
+    "generate-types": "wrangler types",
+    "check": "astro sync && tsc --noEmit --runExternalCode"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.1.1",
-    "astro": "^7.0.6",
+    "astro": "^7.5.3",
     "wrangler": "^4.107.0"
+  },
+  "devDependencies": {
+    "@astrojs/ts-content-mapper": "0.2.1",
+    "typescript": "7.1.2"
   }
 }
